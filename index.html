@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>サムネイル制作ポートフォリオ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(15, 12, 41, 0.95);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .admin-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .admin-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .filter-section {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .category-filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .category-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .gallery {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem 4rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .thumbnail-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .thumbnail-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .thumbnail-image-container {
+            height: 280px;
+            background: #16213e;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .thumbnail-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .thumbnail-info {
+            padding: 1.2rem;
+        }
+
+        .thumbnail-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .thumbnail-category {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .thumbnail-description {
+            color: #b0b0b0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: rgba(30, 30, 60, 0.95);
+            border-radius: 20px;
+            max-width: 1000px;
+            width: 100%;
+            padding: 2rem;
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .modal-image {
+            width: 100%;
+            height: auto;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-panel {
+            display: none;
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .alert-box {
+            background: rgba(255, 193, 7, 0.2);
+            border: 2px solid rgba(255, 193, 7, 0.5);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .alert-box i {
+            font-size: 1.5rem;
+            color: #ffc107;
+        }
+
+        .alert-box strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #ffc107;
+        }
+
+        .alert-box p {
+            font-size: 0.9rem;
+            margin: 0.3rem 0;
+            color: #e0e0e0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .preview-image {
+            max-width: 300px;
+            max-height: 300px;
+            margin-top: 1rem;
+            border-radius: 8px;
+            object-fit: contain;
+            background: #16213e;
+            padding: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .image-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .image-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            position: relative;
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #16213e;
+            padding: 0.5rem;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 59, 48, 0.9);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgb(255, 59, 48);
+            transform: scale(1.1);
+        }
+
+        .category-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .category-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #888;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .progress-bar {
+            display: none;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-bar.active {
+            display: block;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            animation: progress 2s ease-in-out infinite;
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            background: rgba(102, 126, 234, 0.95);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 3000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.3rem;
+            }
+
+            .gallery {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .thumbnail-image-container {
+                height: 200px;
+            }
+
+            .modal-content {
+                padding: 1rem;
+            }
+
+            .category-filters {
+                gap: 0.5rem;
+            }
+
+            .category-btn {
+                font-size: 0.85rem;
+                padding: 0.6rem 1rem;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .thumbnail-image-container {
+                height: 240px;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-images"></i> サムネイル制作ポートフォリオ</h1>
+            <button class="admin-btn" onclick="toggleAdminPanel()">
+                <i class="fas fa-lock"></i> 管理者モード
+            </button>
+        </div>
+    </header>
+
+    <div class="filter-section">
+        <div class="category-filters" id="categoryFilters">
+            <button class="category-btn active" onclick="filterByCategory('all')" style="border-color: #667eea; color: #667eea;">
+                <i class="fas fa-th"></i> すべて
+            </button>
+        </div>
+    </div>
+
+    <div class="gallery" id="gallery">
+        <div class="empty-state">
+            <i class="fas fa-image"></i>
+            <p>まだサムネイルが登録されていません</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">管理者モードからサムネイルを追加してください</p>
+        </div>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+        <div class="alert-box">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <strong>重要：ローカルストレージについて</strong>
+                <p>画像データはこのブラウザにのみ保存されます。他のデバイスやブラウザでは表示されません。</p>
+                <p>推奨：1台のデバイス・1つのブラウザから管理してください。</p>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('upload')">
+                <i class="fas fa-upload"></i> 画像アップロード
+            </button>
+            <button class="tab-btn" onclick="switchTab('manage')">
+                <i class="fas fa-list"></i> 画像管理
+            </button>
+            <button class="tab-btn" onclick="switchTab('categories')">
+                <i class="fas fa-tags"></i> カテゴリ管理
+            </button>
+        </div>
+
+        <div class="tab-content active" id="uploadTab">
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label>タイトル *</label>
+                    <input type="text" id="thumbnailTitle" required placeholder="例: YouTube動画サムネイル">
+                </div>
+                <div class="form-group">
+                    <label>カテゴリ *</label>
+                    <select id="thumbnailCategory" required>
+                        <option value="">選択してください</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>説明</label>
+                    <textarea id="thumbnailDescription" placeholder="サムネイルの説明や特徴"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>画像ファイル *</label>
+                    <input type="file" id="thumbnailImage" accept="image/*" required onchange="previewImage(event)">
+                    <img id="imagePreview" class="preview-image" style="display: none;">
+                </div>
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill"></div>
+                </div>
+                <button type="submit" class="btn" id="uploadBtn">
+                    <i class="fas fa-upload"></i> アップロード
+                </button>
+            </form>
+        </div>
+
+        <div class="tab-content" id="manageTab">
+            <h3 style="margin-bottom: 1rem;">アップロード済み画像</h3>
+            <div class="image-list" id="imageList"></div>
+        </div>
+
+        <div class="tab-content" id="categoriesTab">
+            <form id="categoryForm">
+                <div class="form-group">
+                    <label>カテゴリ名</label>
+                    <input type="text" id="categoryName" placeholder="例: 赤系" required>
+                </div>
+                <div class="form-group">
+                    <label>カテゴリカラー</label>
+                    <input type="color" id="categoryColor" value="#667eea">
+                </div>
+                <button type="submit" class="btn">
+                    <i class="fas fa-plus"></i> カテゴリを追加
+                </button>
+            </form>
+            <h3 style="margin: 2rem 0 1rem;">登録済みカテゴリ</h3>
+            <div class="category-list" id="categoryList"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="imageModal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <img id="modalImage" class="modal-image" src="" alt="">
+            <h2 id="modalTitle"></h2>
+            <p id="modalCategory" class="thumbnail-category" style="margin: 1rem 0;"></p>
+            <p id="modalDescription" style="color: #b0b0b0;"></p>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        const STORAGE_KEY = 'thumbnailPortfolio';
+        const ADMIN_PASSWORD = 'admin123';
+        let isAdminLoggedIn = false;
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDefaultCategories();
+            loadData();
+            renderGallery();
+            renderCategoryFilters();
+        });
+
+        function initializeDefaultCategories() {
+            const data = getData();
+            if (data.categories.length === 0) {
+                data.categories = [
+                    { id: 'black', name: '黒系', color: '#000000' },
+                    { id: 'white', name: '白系', color: '#FFFFFF' },
+                    { id: 'purple', name: '紫系', color: '#9B59B6' },
+                    { id: 'gold', name: '金系', color: '#FFD700' },
+                    { id: 'pink', name: 'ピンク系', color: '#FF69B4' }
+                ];
+                saveData(data);
+            }
+        }
+
+        function getData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : { thumbnails: [], categories: [] };
+        }
+
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function loadData() {
+            const data = getData();
+            updateCategorySelect(data.categories);
+            renderImageList(data.thumbnails);
+            renderCategoryList(data.categories);
+        }
+
+        function toggleAdminPanel() {
+            if (!isAdminLoggedIn) {
+                const password = prompt('管理者パスワードを入力してください:');
+                if (password !== ADMIN_PASSWORD) {
+                    showNotification('パスワードが正しくありません', 'error');
+                    return;
+                }
+                isAdminLoggedIn = true;
+            }
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('active');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.closest('.tab-btn').classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function compressImage(file, maxWidth = 1920, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = (height * maxWidth) / width;
+                            width = maxWidth;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        canvas.toBlob((blob) => {
+                            resolve(blob);
+                        }, 'image/jpeg', quality);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('thumbnailTitle').value;
+            const category = document.getElementById('thumbnailCategory').value;
+            const description = document.getElementById('thumbnailDescription').value;
+            const fileInput = document.getElementById('thumbnailImage');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showNotification('画像ファイルを選択してください', 'error');
+                return;
+            }
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            const progressBar = document.getElementById('progressBar');
+            
+            try {
+                uploadBtn.disabled = true;
+                progressBar.classList.add('active');
+
+                const compressedBlob = await compressImage(file);
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const imageData = e.target.result;
+                    
+                    const data = getData();
+                    const newThumbnail = {
+                        id: Date.now().toString(),
+                        title,
+                        category,
+                        description,
+                        image: imageData,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    data.thumbnails.push(newThumbnail);
+                    
+                    try {
+                        saveData(data);
+                        showNotification('画像をアップロードしました！');
+                        document.getElementById('uploadForm').reset();
+                        document.getElementById('imagePreview').style.display = 'none';
+                        loadData();
+                        renderGallery();
+                        renderCategoryFilters();
+                    } catch (error) {
+                        if (error.name === 'QuotaExceededError') {
+                            showNotification('ストレージの容量が不足しています', 'error');
+                        } else {
+                            showNotification('保存に失敗しました', 'error');
+                        }
+                    } finally {
+                        uploadBtn.disabled = false;
+                        progressBar.classList.remove('active');
+                    }
+                };
+                reader.readAsDataURL(compressedBlob);
+            } catch (error) {
+                showNotification('画像の処理に失敗しました', 'error');
+                uploadBtn.disabled = false;
+                progressBar.classList.remove('active');
+            }
+        });
+
+        function updateCategorySelect(categories) {
+            const select = document.getElementById('thumbnailCategory');
+            select.innerHTML = '<option value="">選択してください</option>';
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.id;
+                option.textContent = cat.name;
+                select.appendChild(option);
+            });
+        }
+
+        function renderGallery() {
+            const data = getData();
+            const gallery = document.getElementById('gallery');
+            
+            let thumbnails = data.thumbnails;
+            if (currentFilter !== 'all') {
+                thumbnails = thumbnails.filter(t => t.category === currentFilter);
+            }
+            
+            if (thumbnails.length === 0) {
+                gallery.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-image"></i>
+                        <p>${currentFilter === 'all' ? 'まだサムネイルが登録されていません' : 'このカテゴリにサムネイルがありません'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            gallery.innerHTML = thumbnails.map(thumb => {
+                const category = data.categories.find(c => c.id === thumb.category);
+                return `
+                    <div class="thumbnail-card" onclick="openModal('${thumb.id}')">
+                        <div class="thumbnail-image-container">
+                            <img src="${thumb.image}" alt="${thumb.title}">
+                        </div>
+                        <div class="thumbnail-info">
+                            <h3 class="thumbnail-title">${thumb.title}</h3>
+                            ${category ? `<span class="thumbnail-category" style="background-color: ${category.color}20; color: ${category.color}; border: 1px solid ${category.color};">${category.name}</span>` : ''}
+                            <p class="thumbnail-description">${thumb.description || ''}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCategoryFilters() {
+            const data = getData();
+            const filtersContainer = document.getElementById('categoryFilters');
+            
+            let html = `
+                <button class="category-btn ${currentFilter === 'all' ? 'active' : ''}" 
+                        onclick="filterByCategory('all')" 
+                        style="border-color: #667eea; color: #667eea;">
+                    <i class="fas fa-th"></i> すべて
+                </button>
+            `;
+            
+            data.categories.forEach(cat => {
+                html += `
+                    <button class="category-btn ${currentFilter === cat.id ? 'active' : ''}" 
+                            onclick="filterByCategory('${cat.id}')" 
+                            style="border-color: ${cat.color}; color: ${cat.color};">
+                        ${cat.name}
+                    </button>
+                `;
+            });
+            
+            filtersContainer.innerHTML = html;
+        }
+
+        function filterByCategory(categoryId) {
+            currentFilter = categoryId;
+            renderCategoryFilters();
+            renderGallery();
+        }
+
+        function openModal(thumbnailId) {
+            const data = getData();
+            const thumbnail = data.thumbnails.find(t => t.id === thumbnailId);
+            if (!thumbnail) return;
+            
+            const category = data.categories.find(c => c.id === thumbnail.category);
+            
+            document.getElementById('modalImage').src = thumbnail.image;
+            document.getElementById('modalTitle').textContent = thumbnail.title;
+            document.getElementById('modalCategory').textContent = category ? category.name : '';
+            document.getElementById('modalCategory').style.backgroundColor = category ? category.color + '20' : '';
+            document.getElementById('modalCategory').style.color = category ? category.color : '';
+            document.getElementById('modalCategory').style.border = category ? `1px solid ${category.color}` : '';
+            document.getElementById('modalDescription').textContent = thumbnail.description || '';
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.id === 'imageModal') {
+                document.getElementById('imageModal').classList.remove('active');
+            }
+        }
+
+        function renderImageList(thumbnails) {
+            const listContainer = document.getElementById('imageList');
+            if (thumbnails.length === 0) {
+                listContainer.innerHTML = '<div class="empty-state"><p>アップロードされた画像がありません</p></div>';
+                return;
+            }
+            
+            listContainer.innerHTML = thumbnails.map(thumb => `
+                <div class="image-item">
+                    <button class="delete-btn" onclick="deleteThumbnail('${thumb.id}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <img src="${thumb.image}" alt="${thumb.title}">
+                    <p style="margin-top: 0.5rem; font-size: 0.85rem;">${thumb.title}</p>
+                </div>
+            `).join('');
+        }
+
+        function deleteThumbnail(id) {
+            if (!confirm('この画像を削除してもよろしいですか？')) return;
+            
+            const data = getData();
+            data.thumbnails = data.thumbnails.filter(t => t.id !== id);
+            saveData(data);
+            loadData();
+            renderGallery();
+            showNotification('画像を削除しました');
+        }
+
+        document.getElementById('categoryForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('categoryName').value;
+            const color = document.getElementById('categoryColor').value;
+            
+            const data = getData();
+            const newCategory = {
+                id: Date.now().toString(),
+                name,
+                color
+            };
+            
+            data.categories.push(newCategory);
+            saveData(data);
+            loadData();
+            renderCategoryFilters();
+            document.getElementById('categoryForm').reset();
+            showNotification('カテゴリを追加しました');
+        });
+
+        function renderCategoryList(categories) {
+            const listContainer = document.getElementById('categoryList');
+            if (categories.length === 0) {
+                listContainer.innerHTML = '<div class="empty-state"><p>カテゴリがありません</p></div>';
+                return;
+            }
+            
+            listContainer.innerHTML = categories.map(cat => `
+                <div class="category-item">
+                    <div>
+                        <span style="display: inline-block; width: 20px; height: 20px; background: ${cat.color}; border-radius: 50%; margin-right: 0.5rem;"></span>
+                        ${cat.name}
+                    </div>
+                    <button class="delete-btn" onclick="deleteCategory('${cat.id}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function deleteCategory(id) {
+            if (!confirm('このカテゴリを削除してもよろしいですか？')) return;
+            
+            const data = getData();
+            data.categories = data.categories.filter(c => c.id !== id);
+            saveData(data);
+            loadData();
+            renderCategoryFilters();
+            renderGallery();
+            showNotification('カテゴリを削除しました');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.background = type === 'error' ? 'rgba(255, 59, 48, 0.95)' : 'rgba(102, 126, 234, 0.95)';
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
